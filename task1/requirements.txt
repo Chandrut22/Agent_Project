@@ -1,0 +1,7 @@
+
+fastapi
+uvicorn
+langraph
+google-generativeai
+pydantic
+python-dotenv

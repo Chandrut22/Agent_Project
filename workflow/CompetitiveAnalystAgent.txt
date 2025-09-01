@@ -1,0 +1,145 @@
+🧾 Competitive Analysis Agent Workflow Documentation
+
+   🎯 Objective  
+To provide a   conversational agent interface   that analyzes tech startups and generates a comprehensive competitive landscape using LLM (Gemini) and real-time search tool (DuckDuckGo). Built with   Streamlit  , the app guides the user from input to insight through interactive chat.
+
+ 
+
+   ⚙️ Technologies Used
+
+| Tool | Purpose |
+|  |   |
+| Streamlit | UI and state management |
+| Praison AI Agents | Agent creation and lifecycle |
+| Gemini (via `gemini/gemini-2.0-flash`) | LLM for intelligent responses |
+| DuckDuckGo tool | Live search for startup and investor data |
+
+ 
+
+   🧠 Trigger  
+  Event:   User enters a startup name or inquiry in the chat input.
+
+ 
+
+   🔁 Workflow Steps
+
+    1. ✅ Session Initialization
+
+- Initializes the chat state
+- Adds a greeting message from the agent with clear instructions
+- Displayed using `st.chat_message("assistant")`
+
+ 
+
+    2. 🤖 Agent Configuration
+
+
+-   Agent Name:   `CompetitiveAnalystAgent`
+-   Role:   Startup Analyst
+-   Goal:   Generate detailed competitive insights
+-   Tools:   `duckduckgo` for real-time info
+-   LLM:   `gemini/gemini-2.0-flash`
+-   Instructions:   Includes required output sections:
+  - Company Name
+  - Use Cases
+  - Target Customer Profile
+  - Key Features
+  - Integrations
+  - Investor Info
+  - Founded Date
+  - Competitor Analysis
+
+ 
+
+    3. 🖥️ UI Layout with Streamlit
+
+
+- Page title and layout setup
+- Initial caption to describe functionality
+
+ 
+
+    4. 📜 Display Conversation History
+
+- Renders all past messages in the conversation thread
+- Maintains continuity between page reloads or interactions
+
+ 
+
+    5. 🧠 User Interaction
+
+- Accepts user input via Streamlit’s `st.chat_input`
+- Appends input to session state
+- Renders user message in the chat UI
+
+ 
+
+    6. 📤 Agent Processing
+
+- Sends user input to `CompetitiveAnalystAgent`
+- LLM may ask 5 further questions for better analysis
+- Uses DuckDuckGo tool for improved results (startup data, competitors, investors)
+- Returns structured Markdown response
+
+ 
+
+    7. 🗃️ Output Rendering
+
+- Displays the agent’s structured response in markdown format
+- Adds it to the chat history
+- Handles any exceptions in processing
+
+ 
+
+    ✅ Completion Signal
+- Session continues until user stops interacting
+- Users can ask about multiple startups in sequence
+- All interactions and outputs are tracked in the session
+
+ 
+
+   🧩 Output Structure Example
+
+
+   🔹 Startup: Notion
+
+    🧰 Use Cases
+- Note-taking
+- Team collaboration
+- Project management
+
+    🧑‍💼 Target Customers
+- Remote teams
+- Startups
+- Product managers
+
+    🛠️ Key Features
+- Blocks-based editor
+- Database views
+- Templates
+
+    🔌 Popular Integrations
+- Slack
+- GitHub
+- Google Drive
+
+    💸 Investors
+- Sequoia Capital
+- First Round Capital
+
+    🧬 Founded
+- 2016
+
+    🆚 Competitor Analysis
+-   ClickUp:   Better task management, but less flexible UI
+-   Coda:   Strong integrations but steeper learning curve
+```
+
+ 
+
+   🧰 Optional Enhancements
+
+- 📄 Export analysis as PDF  
+- 📬 Send email summary to user  
+- 💾 Store sessions in database for user reuse  
+- 📊 Visual charts for competitors and funding

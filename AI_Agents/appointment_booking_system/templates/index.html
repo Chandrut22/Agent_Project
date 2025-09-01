@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Praison Booking Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom scrollbar for chat */
+        #chat-box::-webkit-scrollbar {
+            width: 6px;
+        }
+        #chat-box::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        #chat-box::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        #chat-box::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        /* Message bubble styling */
+        .user-message {
+            background-color: #DCF8C6; /* Light green */
+            align-self: flex-end; /* Align user messages to the right */
+            border-radius: 1rem 1rem 0 1rem; /* Rounded corners, flat bottom-left */
+        }
+        .agent-message {
+            background-color: #E5E7EB; /* Light gray */
+            align-self: flex-start; /* Align agent messages to the left */
+            border-radius: 1rem 1rem 1rem 0; /* Rounded corners, flat bottom-right */
+        }
+        /* Ensure body takes full height for flex centering */
+        html, body {
+            height: 100%;
+            margin: 0;
+            font-family: 'Inter', sans-serif; /* Using Inter font */
+        }
+        /* Add Inter font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-full">
+    <div class="w-full max-w-lg bg-white rounded-xl shadow-2xl overflow-hidden flex flex-col" style="height: 90vh; max-height: 700px;">
+        <header class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-4 text-center shadow-md">
+            <h1 class="text-xl font-semibold">🧠 Praison Booking Assistant</h1>
+        </header>
+
+        <div id="chat-box" class="flex-1 p-4 overflow-y-auto flex flex-col space-y-3 bg-gray-50">
+            <div class="agent-message p-3 max-w-xs md:max-w-md shadow text-sm">
+                <p>Hello! How can I help you schedule an appointment today?</p>
+            </div>
+            </div>
+
+        <footer class="p-4 border-t border-gray-200 bg-white">
+            <div class="flex items-center space-x-3">
+                <input
+                    type="text"
+                    id="user-input"
+                    placeholder="Type your message here..."
+                    class="flex-1 px-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-150 ease-in-out"
+                    autocomplete="off"
+                />
+                <button
+                    id="send-button"
+                    onclick="sendMessage()"
+                    class="bg-blue-600 text-white rounded-full p-2 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition duration-150 ease-in-out transform hover:scale-110"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                    </svg>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById('chat-box');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
+
+        // Function to add a message to the chatbox
+        function addMessage(text, sender) {
+            const messageContainer = document.createElement('div');
+            messageContainer.classList.add('flex', sender === 'user' ? 'justify-end' : 'justify-start'); // Align container
+
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('p-3', 'max-w-xs', 'md:max-w-md', 'shadow', 'text-sm'); // Base styles
+            messageDiv.classList.add(sender === 'user' ? 'user-message' : 'agent-message'); // Specific bubble styles
+
+            // Use textContent for security (prevents HTML injection)
+            messageDiv.textContent = text;
+
+            messageContainer.appendChild(messageDiv);
+            chatBox.appendChild(messageContainer);
+
+            // Scroll to the bottom smoothly
+            chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: 'smooth' });
+        }
+
+        // Function to send message to backend
+        async function sendMessage() {
+            const messageText = userInput.value.trim();
+            if (!messageText) return; // Don't send empty messages
+
+            // Display user message immediately
+            addMessage(messageText, 'user');
+            userInput.value = ''; // Clear input field
+            userInput.disabled = true; // Disable input while waiting
+            sendButton.disabled = true;
+            sendButton.classList.add('opacity-50', 'cursor-not-allowed'); // Visual feedback
+
+            try {
+                // Send message to the backend API endpoint defined in server.js
+                const response = await fetch('/api/ask', { // Make sure this matches your backend endpoint
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: messageText }), // Ensure the body structure matches backend expectation
+                });
+
+                if (!response.ok) {
+                     // Try to get error message from backend if available
+                    let errorMsg = `HTTP error! status: ${response.status}`;
+                    try {
+                        const errorData = await response.json();
+                        errorMsg = errorData.error || errorMsg;
+                    } catch (e) { /* Ignore if response is not JSON */ }
+                    throw new Error(errorMsg);
+                }
+
+                const data = await response.json();
+
+                // Display agent response (expecting a 'reply' field based on server.js)
+                addMessage(data.reply || "Sorry, I didn't get a valid response.", 'agent');
+
+            } catch (error) {
+                console.error('Error sending message:', error);
+                addMessage(`Sorry, I encountered an error: ${error.message}. Please try again.`, 'agent');
+            } finally {
+                 userInput.disabled = false; // Re-enable input
+                 sendButton.disabled = false;
+                 sendButton.classList.remove('opacity-50', 'cursor-not-allowed');
+                 userInput.focus(); // Focus back on input
+            }
+        }
+
+        // Event listeners
+        // Use the button's onclick attribute directly as in the original HTML
+        // sendButton.addEventListener('click', sendMessage); // This is redundant if using onclick=""
+
+        userInput.addEventListener('keypress', (event) => {
+            // Send message on Enter key press
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+    </script>
+</body>
+</html>

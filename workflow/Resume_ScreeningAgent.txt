@@ -1,0 +1,108 @@
+
+
+  🧾 Resume Screening Agent Workflow (Autonomous Agent)
+
+    🎯 Objective  
+To automate the process of screening candidate resumes against a job description using an LLM (Gemini), and deliver a structured evaluation report.
+
+ 
+
+    🧠 Trigger  
+  Event:    
+- User uploads a resume and provides a job description through the Streamlit interface.
+
+ 
+
+    🔁 Workflow Steps
+
+     1. ✅ File Upload & Input Capture  
+- User uploads a resume in PDF format.  
+- User pastes the job description in a text area.
+
+  Tool:   Streamlit UI
+
+ 
+
+     2. 📥 Temporary Resume Storage  
+- Save the uploaded file to a temporary directory on the server.
+
+  Function:   `save_uploaded_file()`  
+  Path:   `temp/resume.pdf`
+
+ 
+
+     3. 🤖 AI Evaluation Trigger  
+- Upload resume to Gemini API.
+- Construct a structured prompt with:
+  - Job description
+  - Resume attachment
+
+  Prompt Includes:    
+- Match Percentage  
+- Matched Skills  
+- Unmatched Skills  
+- Resume Quality Feedback
+
+ 
+
+     4. 🧠 Resume Evaluation (Gemini Agent)  
+- Gemini LLM evaluates the resume in context of the job description.  
+- Streams back the response using `generate_content_stream`.
+
+  Model Used:   `gemini-2.0-flash`  
+  Tool Integration:   Google Generative AI SDK
+
+ 
+
+     5. 📤 Display Evaluation  
+- Final output is compiled and shown in the Streamlit app under "Evaluation Results".
+
+  Output Includes:  
+- Match Percentage  
+- Matched Skills/Qualifications  
+- Missing Skills  
+- Formatting/Clarity Comments
+
+ 
+
+    ✅ Completion Signal  
+- Evaluation results displayed successfully.  
+- Optional enhancement: Provide a download button for result.
+
+ 
+
+    🧠 AI Agent Capabilities
+
+| Agent Role       | Functionality                                                                 |
+|      |                          -|
+|   Gemini Agent   | Analyzes resume, interprets job description, returns evaluation report       |
+|   Frontend Agent (Streamlit)   | Captures input and displays results                                               |
+|   File Agent      | Saves and organizes uploaded resume file                                     |
+
+ 
+
+    🧰 Tools & Integrations  
+| Component       | Tool/Library             |
+|     -|         |
+| Frontend       | Streamlit                |
+| AI Model       | Google Gemini (genai)     |
+| File Handling  | Python I/O                |
+| Secrets/Env    | `dotenv`                  |
+| File Upload    | `client.files.upload()`   |
+
+ 
+
+    🔒 Security Considerations  
+- Files saved to a `temp/` directory. Consider auto-deleting after evaluation.  
+- Use `.env` to store Gemini API key securely.  
+
+ 
+
+    🚀 Optional Enhancements  
+- Add support for `.docx` resumes  
+- Provide downloadable evaluation report  
+- Auto-clean `temp` folder using `atexit`  
+- Add feedback collection and training via Vector DB  
+- Slack/Webhook trigger for internal HR workflow integration
+
+ 

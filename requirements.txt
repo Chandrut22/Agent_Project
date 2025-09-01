@@ -1,0 +1,13 @@
+google-generativeai
+streamlit
+python-dotenv
+Flask
+praisonaiagents
+google-genai    
+langchain
+langchain-openai
+wikipedia
+duckduckgo-search
+torch
+ipython
+transformers

@@ -1,0 +1,32 @@
+{
+  "appointments": [
+    {
+      "id": 1,
+      "name": "25",
+      "date": "2025-04-14",
+      "time": "09:30",
+      "reason": "14"
+    },
+    {
+      "id": 2,
+      "name": "chandru",
+      "date": "2025-04-14",
+      "time": "10:00",
+      "reason": "Disx"
+    },
+    {
+      "id": 3,
+      "name": "antony",
+      "date": "2025-04-14",
+      "time": "16:00",
+      "reason": "Want to see"
+    },
+    {
+      "id": 4,
+      "name": "chandru",
+      "date": "2025-04-14",
+      "time": "18:00",
+      "reason": "Discussion"
+    }
+  ]
+}
